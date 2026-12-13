@@ -5,7 +5,6 @@ const app = express();
 
 app.use(express.json());
 
-// define endpoint for exercise 1 here
 // Com4_1_1
 app.get('/math/circle/:r', (req, res) => {
   const r = Number(req.params.r);
@@ -41,8 +40,34 @@ app.get('/math/rectangle/:width/:height', (req, res) => {
   });
 });
 
-//TODO3
+// Com4_1_3
+app.get('/math/power/:base/:exponent', (req, res) => {
+  const base = Number(req.params.base);
+  const exponent = Number(req.params.exponent);
+  const includeRoot = req.query.root === 'true';
 
+  if (
+    Number.isNaN(base) ||
+    Number.isNaN(exponent) ||
+    (includeRoot && base < 0)
+  ) {
+    return res.status(400).json({ error: 'Invalid input' });
+  }
+
+  const result = Math.pow(base, exponent);
+
+  if (Number.isNaN(result) || !Number.isFinite(result)) {
+    return res.status(400).json({ error: 'Invalid input' });
+  }
+
+  const responsePayload = { result };
+
+  if (includeRoot) {
+    responsePayload.root = Math.sqrt(base);
+  }
+
+  res.json(responsePayload);
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
